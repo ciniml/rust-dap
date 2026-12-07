@@ -75,7 +75,9 @@ What it does:
    two checkouts must be siblings, or you must pass `--rust-dap PATH` and a
    symlink is created.
 2. Installs the Xous toolkit if the sysroot lacks the target
-   (`cargo xtask install-toolkit --force --no-verify`).
+   (`cargo xtask install-toolkit --force --no-verify`; with `gh` and
+   `GH_TOKEN` set, as in CI, the release zip is downloaded with `gh` instead to
+   avoid the anonymous GitHub API rate limit).
 3. Runs `cargo xtask dabao dabao-gdb` in xous-core.
 4. Copies `loader.uf2`, `xous.uf2`, `apps.uf2` and the `dabao-gdb` ELF into
    `boards/dabao/dist/` (override with `--out DIR`).

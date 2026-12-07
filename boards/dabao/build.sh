@@ -61,10 +61,34 @@ elif [ "$(cd "$expected_rust_dap" && pwd -P)" != "$(cd "$rust_dap" && pwd -P)" ]
 fi
 
 # 2. Xous toolkit (std for the custom target) — downloaded per rustc version.
+#    xtask fetches it through the GitHub API anonymously, which is rate limited
+#    (HTTP 403) on shared CI runners. When `gh` is available and authenticated
+#    (GH_TOKEN / GITHUB_TOKEN set, as in GitHub Actions), download the same
+#    release asset with it instead; the zip is laid out relative to the sysroot
+#    and carries the RUST_VERSION file that xtask checks.
 sysroot=$(rustc --print sysroot)
 if [ ! -d "$sysroot/lib/rustlib/$target_triple" ]; then
-  echo ">> installing Xous toolkit for $(rustc --version) into $sysroot"
-  (cd "$xous_core" && cargo xtask install-toolkit --force --no-verify)
+  rustc_version=$(rustc --version | awk '{print $2}')
+  if [ -n "${GH_TOKEN:-${GITHUB_TOKEN:-}}" ] && command -v gh >/dev/null; then
+    export GH_TOKEN=${GH_TOKEN:-$GITHUB_TOKEN}
+    # Release tags are <rustc version>.<build>; take the newest build.
+    tag=$(gh release list -R betrusted-io/rust --limit 100 --json tagName \
+            --jq "[.[].tagName | select(startswith(\"$rustc_version.\"))] | first")
+    if [ -z "$tag" ] || [ "$tag" = null ]; then
+      echo "no Xous toolkit release for rustc $rustc_version at betrusted-io/rust" >&2
+      exit 1
+    fi
+    echo ">> installing Xous toolkit $tag for rustc $rustc_version into $sysroot (gh)"
+    tmp=$(mktemp -d)
+    gh release download "$tag" -R betrusted-io/rust \
+      -p "riscv32imac-unknown-xous_$rustc_version.zip" -O "$tmp/toolkit.zip"
+    unzip -q -o "$tmp/toolkit.zip" -d "$sysroot"
+    rm -rf "$tmp"
+    cat "$sysroot/lib/rustlib/$target_triple/RUST_VERSION"
+  else
+    echo ">> installing Xous toolkit for $(rustc --version) into $sysroot (xtask)"
+    (cd "$xous_core" && cargo xtask install-toolkit --force --no-verify)
+  fi
 fi
 
 # 3. Build
