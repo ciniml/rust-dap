@@ -85,6 +85,8 @@ if [ ! -d "$sysroot/lib/rustlib/$target_triple" ]; then
     unzip -q -o "$tmp/toolkit.zip" -d "$sysroot"
     rm -rf "$tmp"
     cat "$sysroot/lib/rustlib/$target_triple/RUST_VERSION"
+    # `xtask install-toolkit` also adds the kernel target through rustup.
+    rustup target add riscv32imac-unknown-none-elf
   else
     echo ">> installing Xous toolkit for $(rustc --version) into $sysroot (xtask)"
     (cd "$xous_core" && cargo xtask install-toolkit --force --no-verify)
