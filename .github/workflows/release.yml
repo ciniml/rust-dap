@@ -39,6 +39,10 @@ jobs:
       - name: build
         run: ./boards/dabao/build.sh --no-clone --xous-core ../xous-core
         working-directory: rust-dap
+        env:
+          # build.sh downloads the Xous toolkit with an authenticated `gh`;
+          # xtask's anonymous GitHub API request is rate limited (403) on runners.
+          GH_TOKEN: ${{ github.token }}
       - uses: actions/upload-artifact@v4
         with:
           name: dabao-firmware

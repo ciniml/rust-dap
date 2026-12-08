@@ -61,7 +61,7 @@ RSP がボード唯一の USB シリアルを専有するため、Xous のログ
    `--xous-core PATH` で変更、ブランチは `XOUS_BRANCH`)。`apps-dabao/dabao-gdb/Cargo.toml` の相対パス依存は
    `../../../rust-dap/...` を指すため、2 つのチェックアウトは兄弟ディレクトリである必要があります(`--rust-dap PATH` を
    渡した場合はシンボリックリンクを作成)。
-2. sysroot にターゲットが無ければ Xous toolkit をインストール(`cargo xtask install-toolkit --force --no-verify`)。
+2. sysroot にターゲットが無ければ Xous toolkit をインストール(`cargo xtask install-toolkit --force --no-verify`。CI のように `gh` と `GH_TOKEN` がある環境では、匿名 GitHub API のレート制限を避けるため release の zip を `gh` でダウンロードする)。
 3. xous-core で `cargo xtask dabao dabao-gdb` を実行。
 4. `loader.uf2` / `xous.uf2` / `apps.uf2` と `dabao-gdb` ELF を `boards/dabao/dist/` にコピー(`--out DIR` で変更)。
 
